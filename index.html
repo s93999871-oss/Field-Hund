@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIELD HUNT: С Днём Рождения, Владимир!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            overflow: hidden;
+            background: #000;
+            cursor: crosshair;
+        }
+
+        /* 8-BIT INTRO SCREEN */
+        #introScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #5c94fc 0%, #5c94fc 60%, #00a800 60%, #00a800 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-title {
+            font-size: 56px;
+            color: #e70000;
+            text-shadow: 
+                4px 4px 0 #fff,
+                -2px -2px 0 #000,
+                2px -2px 0 #000,
+                -2px 2px 0 #000;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: titlePulse 1s infinite;
+            letter-spacing: 4px;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .retro-subtitle {
+            font-size: 14px;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 2;
+        }
+
+        .rules-box {
+            background: #000;
+            border: 6px solid #fff;
+            padding: 25px;
+            margin-bottom: 40px;
+            max-width: 700px;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.5);
+        }
+
+        .rules-text {
+            font-size: 14px;
+            color: #ffcc00;
+            line-height: 2;
+            text-align: center;
+        }
+
+        .start-btn {
+            padding: 20px 40px;
+            font-size: 20px;
+            font-family: 'Press Start 2P', cursive;
+            background: #e70000;
+            border: 4px solid #fff;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 
+                0 6px 0 #8b0000,
+                0 8px 10px rgba(0,0,0,0.5);
+            transition: all 0.1s;
+            text-transform: uppercase;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 0 #8b0000,
+                0 10px 15px rgba(0,0,0,0.5);
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 
+                0 2px 0 #8b0000,
+                0 4px 5px rgba(0,0,0,0.5);
+        }
+
+        /* GAME SCREEN */
+        #gameScreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #5c94fc 0%, #5c94fc 70%, #8b7355 70%, #8b7355 100%);
+            overflow: hidden;
+        }
+
+        .game-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #fff;
+            z-index: 100;
+        }
+
+        .lives-display {
+            font-size: 20px;
+            color: #e70000;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .score-display {
+            font-size: 18px;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .round-display {
+            font-size: 16px;
+            color: #ffcc00;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* DUCK TARGET */
+        .duck {
+            position: absolute;
+            font-size: 80px;
+            cursor: crosshair;
+            transition: transform 0.1s;
+            filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.3));
+            z-index: 50;
+        }
+
+        .duck:hover {
+            transform: scale(1.1);
+        }
+
+        .duck.flying {
+            animation: duckFly 2s linear infinite;
+        }
+
+        @keyframes duckFly {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(50px, -30px) rotate(5deg); }
+            50% { transform: translate(0, -50px) rotate(0deg); }
+            75% { transform: translate(-50px, -30px) rotate(-5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* QUESTION MODAL - 8-bit style */
+        #questionModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            border: 6px solid #fff;
+            padding: 30px;
+            z-index: 200;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 
+                8px 8px 0 rgba(0,0,0,0.5),
+                inset 0 0 0 4px #5c5c5c;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 25px;
+            text-align: center;
+            line-height: 1.8;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .answers-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            padding: 15px 20px;
+            font-size: 14px;
+            font-family: 'Press Start 2P', cursive;
+            background: #00a800;
+            border: 4px solid #fff;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #006400;
+            transition: all 0.1s;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            background: #00cc00;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #006400;
+        }
+
+        .answer-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #006400;
+        }
+
+        /* DOG LAUGHING MODAL - USER IMAGE */
+        #dogModal {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 80px;
+            z-index: 300;
+            text-align: center;
+        }
+
+        .user-dog {
+            width: 200px;
+            height: auto;
+            animation: dogLaughAnim 0.5s infinite;
+            filter: drop-shadow(6px 6px 0 rgba(0,0,0,0.5));
+        }
+
+        @keyframes dogLaughAnim {
+            0%, 100% { transform: rotate(-3deg) scale(1); }
+            25% { transform: rotate(3deg) scale(1.08); }
+            50% { transform: rotate(-3deg) scale(1.04); }
+            75% { transform: rotate(3deg) scale(1.08); }
+        }
+
+        .dog-laugh-text {
+            background: #fff;
+            border: 4px solid #000;
+            padding: 12px 20px;
+            font-size: 14px;
+            color: #000;
+            margin-bottom: 15px;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+            animation: laughTextBounce 0.3s infinite;
+            display: inline-block;
+        }
+
+        @keyframes laughTextBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* GAME OVER SCREEN */
+        #gameOverScreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 500;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over-title {
+            font-size: 56px;
+            color: #e70000;
+            text-shadow: 4px 4px 0 #fff;
+            margin-bottom: 30px;
+            animation: gameOverPulse 0.5s infinite;
+        }
+
+        @keyframes gameOverPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .game-over-score {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .retry-btn {
+            padding: 20px 40px;
+            font-size: 18px;
+            font-family: 'Press Start 2P', cursive;
+            background: #00a800;
+            border: 6px solid #fff;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #006400;
+            transition: all 0.1s;
+        }
+
+        .retry-btn:hover {
+            background: #00cc00;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0 #006400;
+        }
+
+        .retry-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #006400;
+        }
+
+        /* FINAL SCREEN - 8-bit style */
+        #finalScreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 400;
+        }
+
+        .final-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .final-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('ДР.jpg') center/cover;
+            z-index: 0;
+        }
+
+        .final-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+
+        .final-greeting {
+            position: relative;
+            z-index: 10;
+            font-size: 20px;
+            color: #fff;
+            text-align: center;
+            text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+            margin-bottom: 30px;
+            max-width: 900px;
+            line-height: 2.2;
+        }
+
+        .gift-message {
+            position: relative;
+            z-index: 10;
+            background: #ffcc00;
+            border: 6px solid #000;
+            padding: 25px 35px;
+            font-size: 16px;
+            color: #000;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.6);
+            text-align: center;
+            line-height: 2;
+            animation: giftPulse 1.5s infinite;
+            max-width: 700px;
+        }
+
+        @keyframes giftPulse {
+            0%, 100% { transform: scale(1); box-shadow: 8px 8px 0 rgba(0,0,0,0.6); }
+            50% { transform: scale(1.03); box-shadow: 10px 10px 0 rgba(0,0,0,0.6); }
+        }
+
+        /* PIXELATED CLOUDS */
+        .cloud-pixel {
+            position: absolute;
+            background: #fff;
+            opacity: 0.9;
+            image-rendering: pixelated;
+            animation: cloudMove 30s linear infinite;
+        }
+
+        @keyframes cloudMove {
+            from { transform: translateX(-200px); }
+            to { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        /* SOUND TOGGLE */
+        .sound-toggle {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 500;
+            background: #000;
+            border: 4px solid #fff;
+            padding: 10px;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .game-title { font-size: 32px; }
+            .retro-subtitle { font-size: 10px; }
+            .rules-text { font-size: 11px; }
+            .start-btn { font-size: 14px; padding: 15px 30px; }
+            .question-text { font-size: 14px; }
+            .answer-btn { font-size: 12px; }
+            .final-greeting { font-size: 14px; }
+            .user-dog { width: 150px; }
+            .gift-message { font-size: 13px; padding: 20px 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SOUND TOGGLE -->
+    <div class="sound-toggle" onclick="toggleSound()">🔊</div>
+
+    <!-- INTRO SCREEN -->
+    <div id="introScreen">
+        <h1 class="game-title">FIELD HUNT</h1>
+        <p class="retro-subtitle">
+            С Днём Рождения!<br>
+            Владимир <br>
+     
+        </p>
+        <div class="rules-box">
+            <p class="rules-text">
+                🎯 ПРАВИЛА ИГРЫ 🎯<br><br>
+                Стреляйте по уткам и отвечайте на вопросы!<br>
+                Правильные ответы приблизят вас к поздравлению!<br>
+                В случае ошибки - собака будет смеяться<br>
+                У вас 3 жизни ❤️❤️❤️<br><br>
+                <span style="color: #fff;">Пройди игру, чтобы получить подарок!</span>
+            </p>
+        </div>
+        <button class="start-btn" onclick="startGame()">START</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen">
+        <div class="game-header">
+            <div class="lives-display" id="livesDisplay">❤️❤️❤️</div>
+            <div class="round-display">ROUND <span id="currentRound">1</span>/10</div>
+            <div class="score-display">SCORE: <span id="score">0</span></div>
+        </div>
+        <div id="gameArea"></div>
+    </div>
+
+    <!-- QUESTION MODAL -->
+    <div id="questionModal">
+        <div class="question-text" id="questionText"></div>
+        <div class="answers-container" id="answersContainer"></div>
+    </div>
+
+    <!-- DOG LAUGHING MODAL - USER IMAGE -->
+    <div id="dogModal">
+        <div class="dog-laugh-text">HA HA HA!<br>MISS!</div>
+        <img src="0.png" alt="Laughing Dog" class="user-dog">
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameOverScreen">
+        <h1 class="game-over-title">GAME OVER</h1>
+        <p class="game-over-score">FINAL SCORE: <span id="finalScore">0</span></p>
+        <button class="retry-btn" onclick="restartGame()">TRY AGAIN</button>
+    </div>
+
+    <!-- FINAL SCREEN -->
+    <div id="finalScreen">
+        <div class="final-bg"></div>
+        <div class="final-overlay"></div>
+        <div class="final-content">
+            <div class="final-greeting">
+                Владимир, с Днём Рождения!<br><br>
+              Желаю, чтобы цели всегда были в прицеле, команда — в ресурсе, а жизнь — в режиме «бонус-раунд»!<br><br>
+             Спасибо вам за советы! 😊
+            </div>
+            <div class="gift-message">
+                🎁 пу-пу-пу, а за подарком придется прогуляться до WB 🤗 🎁
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIO ELEMENTS -->
+    <audio id="dogLaughAudio" src="1.mp3" preload="auto"></audio>
+<!-- Финальная музыка -->
+<audio id="finalSong" src="song.mp3" preload="auto"></audio>
+
+    <script>
+        // QUESTIONS DATA
+        const questions = [
+            {
+                question: "Правильно мыслить более ценно, чем многое …",
+                answers: ["А) хотеть", "Б) знать", "В) делать"],
+                correct: 1,
+                reaction: "Мышление — ваш суперскилл!"
+            },
+            {
+                question: "Макрорегион Дальний Восток это …",
+                answers: ["А) самый восточный макрорегион", "Б) Самый большой макрорегион", "В) Самый лучший макрорегион"],
+                correct: 2,
+                reaction: "Конечно! Лучший — это факт!"
+            },
+            {
+                question: "Если вы в комнате среди 5 рублевых миллионеров, то:",
+                answers: ["a. Вы станете 6", "b. Это не ваша комната (ведь вы долларовый)"],
+                correct: 1,
+                reaction: "Долларовый уровень — это про вас!"
+            },
+            {
+                question: "Чья цитата «Только ваш разум, ваше восприятие определяет станет ли это служить для вас благом или станет источником зла»",
+                answers: ["a. Аристотель", "b. Марк Цукерберг", "c. Марк Аврелий"],
+                correct: 2,
+                reaction: "Стоицизм в поле — это сила!"
+            },
+            {
+                question: "Чья цитата: «Поняла, спасибо»",
+                answers: ["a. Маргарет Тэтчер", "b. Принцесса Диана", "c. София Евгеньевна"],
+                correct: 2,
+                reaction: "Легендарная фраза в деле!"
+            },
+            {
+                question: "Поступило письменное обращение от должника, что должен сделать сотрудник Field",
+                answers: ["a. Предоставить ответ в течение 10 дней", "b. Зарегистрировать обращение в тот же день"],
+                correct: 1,
+                reaction: "Оперативность — ключ к успеху!"
+            },
+            {
+                question: "Назовите максимальное количество раз, когда Артем Баранов ПОДРЯД предлагал выпить за Владимира Чаркина?",
+                answers: ["a. 2", "b. 3", "c. 8"],
+                correct: 1,
+                reaction: "Три — счастливое число!"
+            },
+            {
+                question: "Вы входите в помещение с незнакомыми людьми, что следует сказать, чтобы они сразу к вам расположились",
+                answers: ["a. Здравствуйте", "b. Добрый день", "c. Самбайна"],
+                correct: 2,
+                reaction: "Самбайна — и все ваши!"
+            },
+            {
+                question: "Первая книга, которую Владимир Чаркин порекомендовал прочесть Дубниковой Софии",
+                answers: ["a. История одного человека", "b. Магия утра", "c. Пес по имени Мани"],
+                correct: 1,
+                reaction: "Ранний подъём = ранний успех!"
+            },
+            {
+                question: "Кто работает в зоне D на стадии исполнительного производства?",
+                answers: ["a. Field", "b. Региональный юрист / Field", "c. В лучшем макрорегионе с этим порядок, вы в Саранске там как-то сами разбирайтесь."],
+                correct: 2,
+                reaction: "Дальний Восток — вне конкуренции!"
+            }
+        ];
+
+        // GAME STATE
+        let currentRound = 0;
+        let score = 0;
+        let lives = 3;
+        let soundEnabled = true;
+        let gameInterval;
+        let duckElement;
+
+        // AUDIO CONTEXT FOR 8-BIT SOUNDS
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        // 8-BIT SOUND EFFECTS
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            switch(type) {
+                case 'shoot':
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.1);
+                    break;
+                    
+                case 'correct':
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.4);
+                    break;
+                    
+                case 'wrong':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    oscillator.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                    break;
+                    
+                case 'celebration':
+                    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.2);
+                        osc.start(audioCtx.currentTime + i * 0.1);
+                        osc.stop(audioCtx.currentTime + i * 0.1 + 0.2);
+                    });
+                    break;
+            }
+        }
+
+        function playDogLaugh() {
+            if (!soundEnabled) return;
+            const dogAudio = document.getElementById('dogLaughAudio');
+            if (dogAudio) {
+                dogAudio.currentTime = 0;
+                dogAudio.play().catch(e => console.log('Dog laugh audio failed:', e));
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.querySelector('.sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function updateLives() {
+            let hearts = '';
+            for (let i = 0; i < lives; i++) {
+                hearts += '❤️';
+            }
+            for (let i = lives; i < 3; i++) {
+                hearts += '🖤';
+            }
+            document.getElementById('livesDisplay').innerHTML = hearts;
+        }
+
+        function startGame() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            currentRound = 0;
+            score = 0;
+            lives = 3;
+            updateLives();
+            updateScore();
+            createPixelClouds();
+            spawnDuck();
+        }
+
+        function restartGame() {
+            document.getElementById('gameOverScreen').style.display = 'none';
+            startGame();
+        }
+
+        function createPixelClouds() {
+            for (let i = 0; i < 3; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud-pixel';
+                cloud.style.width = Math.random() * 80 + 80 + 'px';
+                cloud.style.height = Math.random() * 30 + 30 + 'px';
+                cloud.style.top = Math.random() * 150 + 50 + 'px';
+                cloud.style.left = Math.random() * 100 + '%';
+                cloud.style.animationDuration = (Math.random() * 20 + 25) + 's';
+                cloud.style.animationDelay = Math.random() * 5 + 's';
+                document.getElementById('gameScreen').appendChild(cloud);
+            }
+        }
+
+        function spawnDuck() {
+            if (currentRound >= questions.length) {
+                showFinalScreen();
+                return;
+            }
+
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+            
+            duckElement = document.createElement('div');
+            duckElement.className = 'duck flying';
+            duckElement.textContent = '🦆';
+            duckElement.style.left = Math.random() * (window.innerWidth - 150) + 100 + 'px';
+            duckElement.style.top = Math.random() * (window.innerHeight - 350) + 150 + 'px';
+            duckElement.onclick = () => showQuestion();
+            
+            gameArea.appendChild(duckElement);
+            
+            gameInterval = setInterval(() => {
+                if (duckElement) {
+                    duckElement.style.left = Math.random() * (window.innerWidth - 150) + 100 + 'px';
+                    duckElement.style.top = Math.random() * (window.innerHeight - 350) + 150 + 'px';
+                }
+            }, 1500);
+        }
+
+        function showQuestion() {
+            playSound('shoot');
+            clearInterval(gameInterval);
+            
+            const modal = document.getElementById('questionModal');
+            const questionText = document.getElementById('questionText');
+            const answersContainer = document.getElementById('answersContainer');
+            
+            const currentQuestion = questions[currentRound];
+            questionText.textContent = `ROUND ${currentRound + 1}\n\n${currentQuestion.question}`;
+            
+            answersContainer.innerHTML = '';
+            currentQuestion.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(index);
+                answersContainer.appendChild(btn);
+            });
+            
+            modal.style.display = 'block';
+        }
+
+        function checkAnswer(selectedIndex) {
+            const currentQuestion = questions[currentRound];
+            const modal = document.getElementById('questionModal');
+            const dogModal = document.getElementById('dogModal');
+            
+            modal.style.display = 'none';
+            
+            if (selectedIndex === currentQuestion.correct) {
+                playSound('correct');
+                score += 100;
+                updateScore();
+                currentRound++;
+                document.getElementById('currentRound').textContent = currentRound + 1;
+                setTimeout(() => spawnDuck(), 1000);
+            } else {
+                playSound('wrong');
+                playDogLaugh();
+                lives--;
+                updateLives();
+                
+                dogModal.style.display = 'block';
+                
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        dogModal.style.display = 'none';
+                        showGameOver();
+                    }, 3000);
+                } else {
+                    setTimeout(() => {
+                        dogModal.style.display = 'none';
+                        currentRound++;
+                        document.getElementById('currentRound').textContent = currentRound + 1;
+                        spawnDuck();
+                    }, 3000);
+                }
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        function showGameOver() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'flex';
+            document.getElementById('finalScore').textContent = score;
+        }
+
+               function showFinalScreen() {
+            clearInterval(gameInterval);
+            playSound('celebration');
+            
+            // ВКЛЮЧАЕМ МУЗЫКУ
+            var song = document.getElementById('finalSong');
+            if (song) {
+                song.play();
+            }
+            
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('finalScreen').style.display = 'block';
+        }
+
+        function restartGame() {
+            // ВЫКЛЮЧАЕМ МУЗЫКУ ПРИ РЕСТАРТЕ
+            var song = document.getElementById('finalSong');
+            if (song) {
+                song.pause();
+                song.currentTime = 0;
+            }
+            
+            document.getElementById('gameOverScreen').style.display = 'none';
+            startGame();
+        }
+
+        // Initialize audio context on first user interaction
+        document.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
